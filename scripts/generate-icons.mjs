@@ -1,0 +1,10 @@
+import sharp from 'sharp';
+import { readFile, writeFile } from 'node:fs/promises';
+const favicon = await readFile('public/favicon.svg');
+for (const size of [192, 512]) await sharp(favicon).resize(size, size).png().toFile(`public/icon-${size}.png`);
+const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" rx="0" fill="#fa5e36"/><text x="80" y="110" font-family="Arial,sans-serif" font-size="45" font-weight="900" fill="#2c211c">heckle.</text><text x="80" y="275" font-family="Arial,sans-serif" font-size="90" font-weight="900" letter-spacing="-4" fill="#2c211c">Bad day?</text><text x="80" y="375" font-family="Arial,sans-serif" font-size="90" font-weight="900" letter-spacing="-4" fill="#fff8eb">Good material.</text><text x="83" y="448" font-family="Arial,sans-serif" font-size="27" fill="#582a1c">Your frustrations. Their very strong opinions.</text><text x="83" y="552" font-family="Arial,sans-serif" font-size="20" letter-spacing="3" fill="#582a1c">FICTIONAL PARODY. REAL COMIC RELIEF.</text><g transform="translate(830,170) rotate(9 130 120)"><path d="M30 200 5 250l65-27" fill="#fff3ce" stroke="#3d2c22" stroke-width="5"/><ellipse cx="130" cy="120" rx="138" ry="125" fill="#fff3ce" stroke="#3d2c22" stroke-width="5"/><ellipse cx="93" cy="93" rx="10" ry="16" fill="#3d2c22"/><ellipse cx="175" cy="93" rx="10" ry="16" fill="#3d2c22"/><path d="M85 135h95q-5 78-48 66t-47-66" fill="#3d2c22"/><path d="M96 138h72v12H96" fill="white"/><ellipse cx="51" cy="130" rx="18" ry="9" fill="#eaa991"/></g></svg>`;
+await sharp(Buffer.from(og)).png().toFile('public/og-image.png');
+const manifest = JSON.parse(await readFile('public/manifest.webmanifest', 'utf8'));
+manifest.icons = [{ src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }];
+await writeFile('public/manifest.webmanifest', JSON.stringify(manifest, null, 2) + '\n');
+console.log('App icons and social preview generated.');
