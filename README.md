@@ -22,7 +22,7 @@ No sign-up, API key, paid inference, ads, or analytics. The default experience w
 - Downloadable PNG cards with visible parody attribution; copyable text; native share-sheet support where available.
 - Local persistence with cross-tab synchronization, JSON backup/restore, profanity filtering, and data deletion controls.
 - Keyboard shortcuts: `/` searches, `N` opens the composer, `Ctrl/⌘ + Enter` submits, and `Escape` closes a dialog.
-- Offline support after the first successful production visit; optional installable web app.
+- Installable web-app metadata and home-screen icons. Internet is required to open the app; once open, Instant generation runs locally.
 
 ## Run locally
 
@@ -37,12 +37,12 @@ Open the Local URL printed by Vite (normally `http://127.0.0.1:5178`). No enviro
 
 ```bash
 npm run check   # TypeScript and unit/integration tests
-npm run build   # Production assets + versioned service worker
+npm run build   # Production static assets
 npm run preview
 npm audit
 ```
 
-`npm run preview` serves the actual production build, including offline support. Service workers are deliberately not registered by the development server.
+`npm run preview` serves the actual production build. No service worker is registered; this keeps reloads and updates reliable.
 
 ## Deploy for free
 
@@ -59,7 +59,7 @@ The app uses relative assets and hash-based navigation, so repository subpaths w
 
 ### Any static HTTPS host
 
-Run `npm ci && npm run build` and upload **the contents of `dist/`**. Serve `index.html` at the app root. There are no API routes, databases, server secrets, or rewrites to configure. HTTPS (or localhost) is necessary for clipboard, service workers, and WebGPU.
+Run `npm ci && npm run build` and upload **the contents of `dist/`**. Serve `index.html` at the app root. There are no API routes, databases, server secrets, or rewrites to configure. HTTPS (or localhost) is necessary for clipboard and WebGPU.
 
 ### ChatGPT Sites
 
@@ -103,7 +103,7 @@ All rendered user text goes through React text nodes; there is no user HTML rend
 | `src/ai.ts` / `src/ai.worker.ts` | Optional local model lifecycle and inference |
 | `src/share.ts` | Bounded share codec, plain text and PNG generation |
 | `src/storage.ts` | Schema validation, persistence, history limits |
-| `scripts/service-worker.mjs` | Production offline cache generation |
+| `public/sw.js` | Cleanup worker for the initial offline-cache experiment |
 | `tests/core.test.ts` | Core flow, malformed input, sharing, persistence tests |
 | `docs/QA.md` | Release verification and manual regression checklist |
 
