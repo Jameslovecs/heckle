@@ -72,10 +72,11 @@ Open **Settings & about → Private AI studio → Load free local model**. Once 
 - Model: `Llama-3.2-1B-Instruct-q4f32_1-MLC`.
 - Roughly 900 MB downloaded on first use, cached by the browser. About 1.2 GB available GPU memory is recommended; actual requirements depend on the browser/device.
 - Requires a browser with WebGPU. Current desktop Chrome/Edge are good targets; support varies on phones and embedded browsers.
-- Download and generation run in a Web Worker. Generation is bounded to 90 seconds per character and 150 output tokens per character.
+- Download and generation run in a Web Worker. Generation is bounded to 45 seconds per character and 150 output tokens per character.
 - The model must be loaded into memory again in a new session; cached files normally avoid a repeat network download.
 - Closing Settings during initialization cancels that download. “Remove downloaded model” releases the worker and clears WebLLM’s model cache.
 - Model files are fetched from Hugging Face and MLC's official GitHub repository. No prompt is sent to those providers.
+- Unusable, rejected, or timed-out replies fall back per character to Instant material. The thread and individual replies disclose mixed AI/Instant output. Good AI replies are preserved.
 - A small model can miss the joke, repeat itself, or produce an awkward response. Instant mode remains the reliable zero-download option.
 - [WebLLM documentation](https://webllm.mlc.ai/docs/) · [Model and license](https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f32_1-MLC)
 

@@ -17,3 +17,5 @@
 
 @media(max-width:760px){.desktop-break{display:none}}
 @media(max-width:430px){.hero h1{font-size:2.1rem}.hero-art{right:-28px;transform:scale(.58);transform-origin:85% 44%}.hero p{max-width:213px}.hero-kicker{max-width:200px}.hero-art .hero-cast{bottom:-65px}.hero-art .sticker{right:3px}}
+
+.fallback-note{font-size:.75rem;color:#99816b;line-height:1.6;margin-top:12px}.reply-origin{font-size:.75rem;color:#a28b75}

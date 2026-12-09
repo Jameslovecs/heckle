@@ -6,7 +6,7 @@ const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v =
 const str = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
 export function isRoast(v: unknown): v is Roast {
   if (!isRecord(v)) return false;
-  return str(v.id, 160) && str(v.topic, 500) && ['work','dating','tech','money','daily','food'].includes(String(v.category)) && ['gentle','spicy','savage'].includes(String(v.tone)) && ['editorial','instant','ai'].includes(String(v.source)) && typeof v.createdAt === 'number' && Number.isFinite(v.createdAt) && Array.isArray(v.posts) && v.posts.length > 0 && v.posts.length <= 33 && v.posts.some(p => isRecord(p) && p.personaId !== 'you') && v.posts.every(p => isRecord(p) && str(p.id, 160) && str(p.text, 1500) && (p.personaId === 'you' || PERSONAS.some(x => x.id === p.personaId)));
+  return (v.fallback === undefined || typeof v.fallback === 'boolean') && str(v.id, 160) && str(v.topic, 500) && ['work','dating','tech','money','daily','food'].includes(String(v.category)) && ['gentle','spicy','savage'].includes(String(v.tone)) && ['editorial','instant','ai','mixed'].includes(String(v.source)) && typeof v.createdAt === 'number' && Number.isFinite(v.createdAt) && Array.isArray(v.posts) && v.posts.length > 0 && v.posts.length <= 33 && v.posts.some(p => isRecord(p) && p.personaId !== 'you') && v.posts.every(p => isRecord(p) && (p.origin === undefined || p.origin === 'ai' || p.origin === 'instant') && str(p.id, 160) && str(p.text, 1500) && (p.personaId === 'you' || PERSONAS.some(x => x.id === p.personaId)));
 }
 export function parseState(raw: string): AppState {
   if (raw.length > 2_000_000) throw new Error('That backup is too large (maximum 2 MB).');

@@ -43,7 +43,7 @@ export function RoastCard({ roast, saved, liked, clean, onLike, onSave, onShare,
   const first = roast.posts.find(p => p.personaId !== 'you')!;
   const p = personaById(first.personaId);
   return <article className="post-card">
-    {roast.source !== 'editorial' && <div className="thread-label"><Flame size={13}/> {roast.source === 'ai' ? 'On-device AI' : 'Your roast thread'}<span>· {roast.tone}</span></div>}
+    {roast.source !== 'editorial' && <div className="thread-label"><Flame size={13}/> {roast.source === 'ai' ? 'On-device AI' : roast.source === 'mixed' ? 'AI + Instant' : roast.fallback ? 'Instant fallback' : 'Your roast thread'}<span>· {roast.tone}</span></div>}
     <div className="post-top"><button className="avatar-button" onClick={() => onProfile(p.id)} aria-label={`View ${p.name}`}><Avatar persona={p}/></button><div className="post-author"><button onClick={() => onProfile(p.id)}>{p.name}</button><ParodyBadge/><span>@{p.handle}</span></div><details className="post-menu"><summary aria-label="Post options"><MoreHorizontal size={20}/></summary><div><button onClick={onHide}>Hide from feed</button></div></details></div>
     <button className="post-content" onClick={onOpen}><span className="post-context">{clean ? cleanText(roast.topic) : roast.topic}</span><span className="post-text">{clean ? cleanText(first.text) : first.text}</span></button>
     {roast.posts.length > 1 && <button className="thread-preview" onClick={onOpen}><span className="mini-avatars">{roast.posts.filter(p => p.personaId !== 'you').slice(1, 3).map((r, i) => <Avatar key={r.id + i} persona={personaById(r.personaId)} size={23}/>)}</span><span>There’s more where that came from</span><ArrowUpRight size={15}/></button>}
