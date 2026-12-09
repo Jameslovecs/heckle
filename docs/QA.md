@@ -37,7 +37,7 @@ Desktop viewport: 1280 × 720. Phone viewport: 390 × 844. The phone check is re
 | Mobile navigation and creation | Composer, cast choices, submission, and thread all usable at 390px |
 | Optional Local AI | Model downloaded and loaded; one-character original generation completed in WebGPU worker |
 | Notification over modal | Confirmation visibly rendered above the settings dialog |
-| Production asset URLs | HTML, JS, CSS, font, manifest, and icon resources returned HTTP 200 with appropriate content types |
+| Production asset URLs | HTML, JS, CSS, manifest, and icon resources returned HTTP 200 with appropriate content types |
 | Public Sites deployment | Anonymous HTTPS 200; production assets loaded; Instant roast creation completed |
 | GitHub Pages mirror | Deployment workflow succeeded; anonymous HTTPS 200; shared thread rendered from the repository subpath |
 | Offline cache | Removed after a reload regression; static online navigation is the supported release behavior |
@@ -55,7 +55,7 @@ Desktop viewport: 1280 × 720. Phone viewport: 390 × 844. The phone check is re
 1. Open the production site without signing in. Check the mobile and desktop feed.
 2. Compose with 8–500 characters. Try no selected characters, one character, three, and an attempted fourth.
 3. Generate each heat level. Enable Keep it clean and inspect the thread and exported image.
-4. Reply, remix, bookmark, and reload. Check Your roasts and Saved roasts.
+4. Reply, remix, bookmark, and reload. Check Your posts and Bookmarks.
 5. Copy a share URL into another browser/device. Verify it works without previous local data.
 6. Download the PNG, including a long setup and a long word; inspect clipping and attribution.
 7. Export a backup. Change a preference. Restore the file. Try an invalid JSON file and confirm the current collection remains intact.
@@ -63,3 +63,9 @@ Desktop viewport: 1280 × 720. Phone viewport: 390 × 844. The phone check is re
 9. On a compatible desktop GPU, load Local AI, create a roast, and remove the cached model. Check unsupported-browser and interrupted-download feedback.
 10. Reload the published site, including after a deployment update. Confirm the app and saved collection render. Offline reload is intentionally unsupported.
 11. Run `npm run check`, `npm run build`, and `npm audit` before publishing.
+
+## Simplified interface update
+
+The interface now uses a white, continuous timeline, system fonts, For you / Following tabs, an inline Home composer, a character list, and compact mobile navigation. Marketing panels and the illustrated hero were removed. Sharing images, app icons, and social previews use the same black-and-white styling.
+
+Browser regression checks for this update covered inline generation with three characters, a follow-up reply, bookmarks surviving a reload, copied share links, Explore search, character profiles, and mobile composer submission. The 390px mobile layout had no horizontal overflow. TypeScript and all 45 existing tests passed. The comedy engines, storage format, and share-link format are unchanged.

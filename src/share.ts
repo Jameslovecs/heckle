@@ -44,19 +44,19 @@ export async function makeShareImage(roast: Roast): Promise<Blob> {
   ctx.font = 'bold 34px system-ui'; const title = wrap(ctx, roast.topic, 920);
   const posts = roast.posts.filter(p => p.personaId !== 'you').slice(0, 3).map(p => { ctx.font = '32px system-ui'; return { p, lines: wrap(ctx, p.text, 920) }; });
   canvas.height = 300 + title.length * 44 + posts.reduce((s, p) => s + 128 + p.lines.length * 44, 0);
-  ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#f4512a'; ctx.fillRect(0, 0, 1080, 12);
-  ctx.fillStyle = '#22211f'; ctx.font = '900 62px system-ui'; ctx.fillText('heckle', 80, 100);
-  ctx.fillStyle = '#665f59'; ctx.font = '22px system-ui'; ctx.fillText('FICTIONAL PARODY. REAL COMIC RELIEF.', 80, 146);
-  let y = 220; ctx.fillStyle = '#22211f'; ctx.font = 'bold 34px system-ui';
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0f1419'; ctx.fillRect(0, 0, 1080, 12);
+  ctx.fillStyle = '#0f1419'; ctx.font = '900 62px system-ui'; ctx.fillText('heckle', 80, 100);
+  ctx.fillStyle = '#536471'; ctx.font = '22px system-ui'; ctx.fillText('The parody timeline', 80, 146);
+  let y = 220; ctx.fillStyle = '#0f1419'; ctx.font = 'bold 34px system-ui';
   for (const line of title) { ctx.fillText(line, 80, y); y += 44; }
   y += 20;
   for (const { p, lines } of posts) {
     const persona = personaById(p.personaId);
-    ctx.strokeStyle = '#dedbd6'; ctx.beginPath(); ctx.moveTo(80, y); ctx.lineTo(1000, y); ctx.stroke(); y += 56;
-    ctx.fillStyle = '#d9411c'; ctx.font = 'bold 27px system-ui'; ctx.fillText(`${persona.name} · PARODY`, 80, y); y += 50;
-    ctx.fillStyle = '#22211f'; ctx.font = '32px system-ui'; for (const line of lines) { ctx.fillText(line, 80, y); y += 44; } y += 22;
+    ctx.strokeStyle = '#eff3f4'; ctx.beginPath(); ctx.moveTo(80, y); ctx.lineTo(1000, y); ctx.stroke(); y += 56;
+    ctx.fillStyle = '#0f1419'; ctx.font = 'bold 27px system-ui'; ctx.fillText(`${persona.name} · Parody`, 80, y); y += 50;
+    ctx.fillStyle = '#0f1419'; ctx.font = '32px system-ui'; for (const line of lines) { ctx.fillText(line, 80, y); y += 44; } y += 22;
   }
-  ctx.fillStyle = '#665f59'; ctx.font = '22px system-ui'; ctx.fillText('Not real statements. Made with Heckle.  ·  Your bad day. Their best material.', 80, canvas.height - 50);
+  ctx.fillStyle = '#536471'; ctx.font = '22px system-ui'; ctx.fillText('Fictional parody. Not real statements or endorsements.  ·  Made with Heckle', 80, canvas.height - 50);
   return new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('Could not create image.')), 'image/png'));
 }

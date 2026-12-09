@@ -1,12 +1,12 @@
 import { useEffect, useRef, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
-import { Flame, X, Heart, MessageCircle, Bookmark, Share2, MoreHorizontal, Check, ArrowUpRight } from 'lucide-react';
+import { X, Heart, MessageCircle, Bookmark, Upload, MoreHorizontal, Check } from 'lucide-react';
 import { personaById } from './data';
 import { cleanText } from './engine';
 import type { Persona, Roast } from './types';
 
-export function Brand({ small = false }: { small?: boolean }) { return <span className={`brand ${small ? 'small' : ''}`}><span className="brand-mark"><Flame fill="currentColor" strokeWidth={1.7}/></span><span>heckle<span className="brand-period">.</span></span></span>; }
+export function Brand({ small = false }: { small?: boolean }) { return <span className={'brand ' + (small ? 'small' : '')}>heckle</span>; }
 export function Avatar({ persona, size = 44 }: { persona: Persona; size?: number }) {
   const id = persona.id;
   const skin = id === 'snoop' ? '#b4794e' : id === 'rock' ? '#bd8963' : '#efbb95';
@@ -29,7 +29,7 @@ export function Avatar({ persona, size = 44 }: { persona: Persona; size?: number
     <path d={id === 'gordon' ? 'm33 50 7-3 7 3' : id === 'taylor' ? 'M33 48q7 9 14 0Z' : 'M34 49q6 4 12-1'} fill={id === 'taylor' ? '#b44b50' : 'none'} stroke={id === 'taylor' ? '#b44b50' : '#744e3b'} strokeWidth="2" strokeLinecap="round"/>
   </svg>;
 }
-export function ParodyBadge() { return <span className="parody-badge" title="A fictional character, not the real person">PARODY</span>; }
+export function ParodyBadge() { return <span className="parody-badge" title="A fictional character, not the real person">Parody</span>; }
 export function Modal({ title, subtitle, children, onClose, wide = false }: { title: string; subtitle?: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -43,13 +43,15 @@ export function RoastCard({ roast, saved, liked, clean, onLike, onSave, onShare,
   const first = roast.posts.find(p => p.personaId !== 'you')!;
   const p = personaById(first.personaId);
   return <article className="post-card">
-    {roast.source !== 'editorial' && <div className="thread-label"><Flame size={13}/> {roast.source === 'ai' ? 'On-device AI' : roast.source === 'mixed' ? 'AI + Instant' : roast.fallback ? 'Instant fallback' : 'Your roast thread'}<span>· {roast.tone}</span></div>}
-    <div className="post-top"><button className="avatar-button" onClick={() => onProfile(p.id)} aria-label={`View ${p.name}`}><Avatar persona={p}/></button><div className="post-author"><button onClick={() => onProfile(p.id)}>{p.name}</button><ParodyBadge/><span>@{p.handle}</span></div><details className="post-menu"><summary aria-label="Post options"><MoreHorizontal size={20}/></summary><div><button onClick={onHide}>Hide from feed</button></div></details></div>
-    <button className="post-content" onClick={onOpen}><span className="post-context">{clean ? cleanText(roast.topic) : roast.topic}</span><span className="post-text">{clean ? cleanText(first.text) : first.text}</span></button>
-    {roast.posts.length > 1 && <button className="thread-preview" onClick={onOpen}><span className="mini-avatars">{roast.posts.filter(p => p.personaId !== 'you').slice(1, 3).map((r, i) => <Avatar key={r.id + i} persona={personaById(r.personaId)} size={23}/>)}</span><span>There’s more where that came from</span><ArrowUpRight size={15}/></button>}
-    <div className="post-actions"><button className={liked ? 'is-liked' : ''} aria-label={liked ? 'Unlike roast' : 'Like roast'} aria-pressed={liked} onClick={onLike}><Heart size={18} fill={liked ? 'currentColor' : 'none'}/><span>{liked ? 'Liked' : 'Like'}</span></button><button onClick={onOpen} aria-label="Open thread and reply"><MessageCircle size={18}/><span>{roast.posts.length > 1 ? `${roast.posts.length - 1} replies` : 'Reply'}</span></button><button onClick={onShare}><Share2 size={17}/><span>Share</span></button><button className={`save-action ${saved ? 'is-saved' : ''}`} aria-label={saved ? 'Unsave roast' : 'Save roast'} aria-pressed={saved} onClick={onSave}><Bookmark size={18} fill={saved ? 'currentColor' : 'none'}/></button></div>
+    <button className="avatar-button post-avatar" onClick={() => onProfile(p.id)} aria-label={'View ' + p.name}><Avatar persona={p} size={40}/></button>
+    <div className="post-body"><div className="post-top"><div className="post-author"><button onClick={() => onProfile(p.id)}>{p.name}</button><ParodyBadge/><span className="post-handle">@{p.handle}</span></div><details className="post-menu"><summary aria-label="Post options"><MoreHorizontal size={20}/></summary><div><button onClick={onHide}>Hide from feed</button></div></details></div>
+    <button className="post-content" onClick={onOpen}><span className="post-text">{clean ? cleanText(first.text) : first.text}</span>{roast.source !== 'editorial' && <span className="post-context"><span>Roasting</span>{clean ? cleanText(roast.topic) : roast.topic}</span>}</button>
+    {roast.posts.length > 1 && <button className="thread-preview" onClick={onOpen}>Show thread</button>}
+    <div className="post-actions"><button onClick={onOpen} aria-label="Open thread and reply" title="Reply"><MessageCircle size={19}/>{roast.posts.length > 1 && <span>{roast.posts.length - 1}</span>}</button><button className={liked ? 'is-liked' : ''} aria-label={liked ? 'Unlike roast' : 'Like roast'} aria-pressed={liked} title={liked ? 'Unlike' : 'Like'} onClick={onLike}><Heart size={19} fill={liked ? 'currentColor' : 'none'}/></button><button className={saved ? 'is-saved' : ''} aria-label={saved ? 'Unsave roast' : 'Save roast'} aria-pressed={saved} title={saved ? 'Remove bookmark' : 'Bookmark'} onClick={onSave}><Bookmark size={19} fill={saved ? 'currentColor' : 'none'}/></button><button onClick={onShare} aria-label="Share roast" title="Share"><Upload size={18}/></button></div>
+    </div>
   </article>;
 }
+
 export function FollowButton({ following, onClick, small = false }: { following: boolean; onClick: () => void; small?: boolean }) { return <button className={`follow-button ${following ? 'following' : ''} ${small ? 'compact' : ''}`} onClick={onClick} aria-pressed={following}>{following ? <><Check size={14}/>Following</> : 'Follow'}</button>; }
 
 export function Toast({ message, onClose }: { message: string; onClose: () => void }) {

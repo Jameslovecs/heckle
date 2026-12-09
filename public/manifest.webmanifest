@@ -5,9 +5,9 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#faf9f7",
-  "theme_color": "#f4512a",
-  "description": "Turn a bad day into good material.",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "A timeline of fictional celebrity parodies.",
   "icons": [
     {
       "src": "./icon-192.png",

@@ -1,6 +1,6 @@
 # Heckle
 
-**Your bad day. Their best material.**
+**The parody timeline.**
 
 A working, English-language parody social playground. Tell eight fictional celebrity-style characters what is testing your patience. Get a roast thread, talk back, save the good ones, and send a friend a shareable link or image.
 
@@ -12,9 +12,9 @@ No sign-up, API key, paid inference, ads, or analytics. The default experience w
 
 ## What works
 
-- Responsive timeline with 24 original editorial posts, topic filters, full-text search, and a following view.
+- Simple, continuous timeline with 24 original editorial posts, For you / Following tabs, search, and topic filters in Explore.
 - Eight fictional parody characters with original illustrations, distinct comedy styles, profiles, and personal follow preferences.
-- Create a thread with one to three characters and Gentle, Spicy, or Savage heat.
+- Roast directly from the Home composer, or choose one to three characters and Gentle, Spicy, or Savage heat.
 - **Instant mode:** an original comedy library with 192 category-specific lines, 176 scenario-specific lines, and character-specific introductions and endings. Topics such as Friday meetings, subscriptions, printers, rent, and ghosting get focused material. This is a comedy remix engine, not an LLM.
 - **Optional Local AI:** real WebGPU inference using WebLLM and a small Llama 3.2 model. Enabled only after a visitor explicitly starts the model download. Prompts stay on the device.
 - Follow-up replies, remixes, bookmarks, local likes, and your own thread history.
@@ -67,7 +67,7 @@ The live app is also hosted using Sites with public audience access. `.openai/ho
 
 ## Optional on-device AI
 
-Open **Settings & about → Private AI studio → Load free local model**. Once loaded, choose **Local AI** in the composer.
+Open **Settings → Local AI → Load free local model**. Once loaded, choose **Local AI** in the composer.
 
 - Model: `Llama-3.2-1B-Instruct-q4f32_1-MLC`.
 - Roughly 900 MB downloaded on first use, cached by the browser. About 1.2 GB available GPU memory is recommended; actual requirements depend on the browser/device.
