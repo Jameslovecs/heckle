@@ -40,7 +40,7 @@ No production key is needed locally. To inspect local moderation, open `/#admin`
 
 ```bash
 npm run check       # TypeScript and legacy + shared-community tests
-npm run build       # dist/client frontend + dist/server/index.js Worker
+npm run build       # web-dist frontend + dist/server/index.js Worker
 npm run test:built  # Exercise the actual production bundle and social metadata
 npm run preview     # Full production Worker + separate local D1, port 5179
 npm audit
@@ -52,7 +52,7 @@ The production preview uses `.wrangler/preview-state`, separate from development
 
 ### Main site: Sites Worker + D1
 
-`.openai/hosting.json` binds a Sites-managed D1 database as `DB`. The build embeds the frontend in the Worker, so the deployment does not depend on an unconfigured asset binding. Schema-only migrations live in `drizzle/`, separated with `--> statement-breakpoint`. Sites applies them during publication; later schema changes must use new ordered migrations.
+`.openai/hosting.json` binds a Sites-managed D1 database as `DB`. The build embeds the frontend in the Worker, so the deployment does not depend on an unconfigured asset binding. The standalone `web-dist/` directory is used only by GitHub Pages; it stays outside the Sites archive so the Worker can render per-post social metadata before serving the homepage. Schema-only migrations live in `drizzle/`, separated with `--> statement-breakpoint`. Sites applies them during publication; later schema changes must use new ordered migrations.
 
 Runtime secrets are configured in the hosting environment, not in Vite or source:
 
@@ -71,7 +71,7 @@ The owner accesses `/#admin` on the main site with the moderator key. The UI kee
 
 ### GitHub Pages mirror
 
-`.github/workflows/deploy.yml` installs, checks, audits, builds and tests the bundle, then deploys **`dist/client/`** on pushes to `main`. Pages hosts only the frontend; it calls the primary site's API over HTTPS. Explicit CORS permits `https://jameslovecs.github.io`. Anonymous ownership keys are per origin, so a post written on the mirror is editable from that same browser/origin. Share links point to the canonical site and omit the private key.
+`.github/workflows/deploy.yml` installs, checks, audits, builds and tests the bundle, then deploys **`web-dist/`** on pushes to `main`. Pages hosts only the frontend; it calls the primary site's API over HTTPS. Explicit CORS permits `https://jameslovecs.github.io`. Anonymous ownership keys are per origin, so a post written on the mirror is editable from that same browser/origin. Share links point to the canonical site and omit the private key.
 
 No paid service is enabled. Hosting still has platform quotas; this is not a promise of unlimited free traffic. This app makes no paid model calls. Adding paid hosting, email, inference or anti-abuse services requires a separate owner decision.
 

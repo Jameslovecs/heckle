@@ -23,7 +23,7 @@ async function walk(dir, prefix = "") {
       };
   }
 }
-await walk("dist/client");
+await walk("web-dist");
 await mkdir("dist/server", { recursive: true });
 await mkdir("dist/.openai", { recursive: true });
 await build({

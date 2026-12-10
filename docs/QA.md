@@ -22,7 +22,11 @@ Workplace coverage includes protected/idempotent editorial setup; cross-visitor 
 
 ## Release verification
 
-Before publishing: run `npm run check`, `npm run build`, `npm run test:built`, dependency audit and a secret scan. After publishing: inspect both HTTPS frontends, test a temporary live post with a second anonymous identity, and remove that test post from public view afterward. Verify the protected moderator queue and current commit's GitHub Pages workflow.
+TypeScript, all 89 tests, the production bundle smoke and dependency audit passed. The dependency audit reported zero vulnerabilities. The public source secret scan passed.
+
+Both HTTPS frontends loaded the new community feed in Chromium without console errors. A temporary live post was read by a second anonymous identity, which added a reply, reaction and poll vote; cross-author editing was denied. The test post was removed from public view afterward.
+
+A hosted metadata check revealed that a standalone client directory could bypass the Worker for the homepage. The Pages output now lives in `web-dist/`, outside the Sites deployment archive, so per-post metadata is rendered by the Worker. Verify the current Pages workflow and per-post metadata after subsequent releases.
 
 ## Known boundaries
 
