@@ -6,7 +6,7 @@ import { generateRoast, validateTopic } from './engine';
 import { aiReady, enhanceRoast } from './ai';
 import type { Preferences, Roast, Tone } from './types';
 
-export function Composer({ preferences, initialTopic = '', initialCast, onCreate, onSettings }: { preferences: Preferences; initialTopic?: string; initialCast?: string[]; onCreate: (r: Roast) => void; onSettings: () => void }) {
+export function Composer({ preferences, initialTopic = '', initialCast, recentPosts = [], onCreate, onSettings }: { preferences: Preferences; initialTopic?: string; initialCast?: string[]; recentPosts?: string[]; onCreate: (r: Roast) => void; onSettings: () => void }) {
   const [topic, setTopic] = useState(initialTopic);
   const [cast, setCast] = useState(initialCast ?? ['gordon', 'elon', 'taylor']);
   const [tone, setTone] = useState<Tone>(preferences.tone);
@@ -22,7 +22,7 @@ export function Composer({ preferences, initialTopic = '', initialCast, onCreate
     if (!cast.length) { setError('Pick at least one character to start the roast.'); return; }
     setBusy(true); setError('');
     try {
-      const base = generateRoast(topic, cast, tone, Date.now(), preferences.clean);
+      const base = generateRoast(topic, cast, tone, Date.now(), preferences.clean, recentPosts);
       const roast = mode === 'ai' ? await enhanceRoast(base, preferences.clean, (current, total) => { if (active.current) setProgress(`Writing reply ${current} of ${total}…`); }) : base;
       if (active.current) onCreate(roast);
     } catch (e) { if (active.current) setError(e instanceof Error ? e.message : 'Something went wrong. Try Instant mode.'); }
@@ -35,8 +35,8 @@ export function Composer({ preferences, initialTopic = '', initialCast, onCreate
     <div className="field-label row-between"><span>Characters</span><span className="muted">{cast.length}/3 characters</span></div>
     <div className="cast-picker">{PERSONAS.map(p => <button key={p.id} className={`cast-option ${cast.includes(p.id) ? 'selected' : ''}`} onClick={() => choose(p.id)} aria-pressed={cast.includes(p.id)} disabled={busy}><Avatar persona={p} size={36}/><span>{p.name}</span>{cast.includes(p.id) && <Check size={14}/>}</button>)}</div>
     <label className="field-label">Tone</label><div className="tone-picker">{TONES.map(t => <button key={t.id} className={tone === t.id ? 'selected' : ''} onClick={() => setTone(t.id)} aria-pressed={tone === t.id} disabled={busy}><strong>{t.label}</strong><small>{t.description}</small></button>)}</div>
-    <div className="engine-picker"><div><button className={mode === 'instant' ? 'active' : ''} onClick={() => setMode('instant')} disabled={busy}><Zap size={14}/> Instant</button><button className={mode === 'ai' ? 'active' : ''} onClick={() => { if (aiReady()) setMode('ai'); else setError('To use free on-device AI, load the model in Settings. Open AI setup below; your draft will stay here. Or use Instant now.'); }} disabled={busy}><Cpu size={14}/> Local AI {aiReady() ? '· Ready' : '· Optional'}</button></div><p>{mode === 'instant' ? 'Remixes original comedy by topic. No AI download needed.' : 'Generated on your device. This can take a moment.'} {!aiReady() && <button className="inline-link" onClick={onSettings} disabled={busy}>AI setup</button>}</p></div>
+    <div className="engine-picker"><div><button className={mode === 'instant' ? 'active' : ''} onClick={() => setMode('instant')} disabled={busy}><Zap size={14}/> Instant</button><button className={mode === 'ai' ? 'active' : ''} onClick={() => { if (aiReady()) setMode('ai'); else setError('To use free on-device AI, load the model in Settings. Open AI setup below; your draft will stay here. Or use Instant now.'); }} disabled={busy}><Cpu size={14}/> Local AI {aiReady() ? '· Ready' : '· Optional'}</button></div><p>{mode === 'instant' ? 'Written jokes, matched to your situation. No download.' : 'Generated on your device. This can take a moment.'} {!aiReady() && <button className="inline-link" onClick={onSettings} disabled={busy}>AI setup</button>}</p></div>
     {error && <p className="form-error" role="alert">{error}</p>}
-    <button className="primary generate-button" disabled={busy || !topic.trim()} onClick={() => void submit()}>{busy ? <><LoaderCircle className="spin" size={19}/> {progress}</> : <>Roast</>}</button><p className="composer-footnote">Private by default. Fictional parody. No account needed.</p>
+    <button className="primary generate-button" disabled={busy || !topic.trim()} onClick={() => void submit()}>{busy ? <><LoaderCircle className="spin" size={19}/> {progress}</> : <>Roast</>}</button><p className="composer-footnote">Fictional characters. Real grudge. Saved only in this browser.</p>
   </div>;
 }

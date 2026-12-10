@@ -1,0 +1,68 @@
+import type { Category } from './types';
+// Broad-topic fallbacks. Specific situations are handled by scenarios.ts.
+export const MATERIAL: Record<string, Record<Category, readonly string[]>> = {
+  gordon: {
+    work: ["Your boss has put “urgent” on a task that spent nine days in his drafts. I’d send that back for being cold.", "This office has an escalation process. Lovely. The incompetence has a staircase."],
+    dating: ["The bar is on the floor and they’ve turned up with planning permission for a basement.", "You’ve called it chemistry. I’ve seen what’s in the pan. It’s just two things refusing to mix."],
+    tech: ["The device has six smart features. I’d exchange all of them for one button that does the thing.", "Your app needs an update before it can tell me it’s broken. Very considerate. A fresh coat of broken."],
+    money: ["The price tag has more confidence than the product. I’d like to hire whoever seasoned it.", "The bill says “suggested gratuity.” I have a few suggestions of my own and none of them fit on the receipt."],
+    daily: ["This should have taken five minutes. We’ve used three passwords and a chair. How did we get a chair involved?", "I’ve spent the whole day solving problems that somebody else had the leisure to create."],
+    food: ["{price} for a salad. At that price I expect the leaves to have a LinkedIn.", "They’ve called it a tasting portion. I tasted it. Now where’s the portion?"],
+  },
+  elon: {
+    work: ["We’re a flat organization. Everyone reports directly to my latest mood.", "Employee autonomy is important. You’re free to choose which evening you work late."],
+    dating: ["Relationships require listening. This is why I’m investing heavily in a workaround.", "I’m looking for a partner who challenges me. She challenged me. Unfortunately the role has been eliminated."],
+    tech: ["We shipped it broken so customers can participate in the engineering process.", "The product has no users. Excellent. No negative feedback."],
+    money: ["Money doesn’t buy happiness. It buys enough rooms that you can be unhappy somewhere else.", "The price isn’t high. Your expectations of owning money are high."],
+    daily: ["I’ve created a solution to this problem. It’s a larger problem with an app.", "This could be fixed in five minutes, but I’ve already promised investors a platform."],
+    food: ["We’ve disrupted lunch. It’s now a waitlist.", "The restaurant has no menu. You tell an AI what you want and it confidently brings something else."],
+  },
+  taylor: {
+    work: ["my job asked for a self-assessment. i wrote “tired” and they said it needed measurable outcomes.", "my manager said “we see your growth.” interesting. payroll appears to have its eyes closed."],
+    dating: ["i’m over it. the screenshots are simply organized by date for archival reasons.", "he said i was “a lot.” babe, you bought standing-room tickets and complained about the concert."],
+    tech: ["the app asked me to rate my experience. i didn’t know there was a polite number for betrayal.", "my phone knows my face but not that 7% battery is an emergency. pick a relationship."],
+    money: ["i checked my bank account and immediately understood why artists need side projects.", "my budget has a category called “miscellaneous.” it is doing the work of a very expensive lawyer."],
+    daily: ["i said “it is what it is.” it is actually a lot of things and i have prepared slides.", "i’m choosing peace. i would still like everyone involved to receive a very specific dream."],
+    food: ["the menu said “shareable.” with whom. a borrower.", "I ordered the thing that looked good on someone else’s table. Apparently comparison is also the thief of lunch."],
+  },
+  snoop: {
+    work: ["my work has flexible hours. the hours keep getting longer. very flexible.", "i said “no worries” at work today. the worries have requested a correction."],
+    dating: ["if i have to decode every message, we’re not dating. i’m doing unpaid security work.", "their idea of emotional availability is posting a sunset. nice sky. answer the question."],
+    tech: ["my phone says i’m spending too much time on my phone. strong words from the device that keeps lighting up.", "every appliance in my house wants an app. i miss when a lamp’s personality was on."],
+    money: ["money comes and goes. mine’s really committed to the second part.", "the bank sent me a spending insight. i already had that insight. it’s why i was avoiding the bank."],
+    daily: ["today had side quests. i did not accept them. apparently acceptance was implied.", "i left the house to feel better. outside has prices. i have returned."],
+    food: ["the bag says family size. bold of the chips to assume i’m sharing custody.", "ordered something “for the table.” the table didn’t pay. i’m having it."],
+  },
+  steve: {
+    work: ["We’ve redesigned work-life balance. Work is now on both sides for a more symmetrical experience.", "Your time off has been approved. We’ve just sent you a meeting to discuss it."],
+    dating: ["We’ve removed emotional availability. The silhouette is much cleaner.", "The relationship is compatible with everything except your needs."],
+    tech: ["Today we’re announcing a new cable. We achieved this by making your existing cable wrong.", "We removed the button you used. It was interfering with the feature you didn’t ask for."],
+    money: ["The price includes everything. Everything you assumed it included is sold separately.", "We believe everyone should have access. That’s why we’ve added a financing option to the access."],
+    daily: ["This used to take one step. It now takes three, but each step has an animation.", "We’ve made the problem beautiful enough that you’ll defend it in a comment section."],
+    food: ["We’ve removed the handle from the mug. We believe this will deepen your relationship with heat.", "Lunch is smaller this year. The box is the same size so you can really appreciate the engineering."],
+  },
+  rock: {
+    work: ["I can lift 500 pounds. The email said “just following up” and my skeleton left.", "I answered one email too quickly. I now have a reputation I will spend years escaping."],
+    dating: ["I can carry a lot. A conversation should not be on the list.", "I’ve played characters with an obvious weakness. Apparently mine is someone saying “we should hang out sometime.”"],
+    tech: ["I’ve outrun explosions in movies. This spinning loading wheel has been ahead of me for twenty minutes.", "The phone asked for my screen-time goals. I respect a device that opens with a personal attack."],
+    money: ["The checkout total went up faster than my personal best. I’m impressed. I’m also putting something back.", "I track every macro. Apparently I also need to track every dollar hiding in the delivery fees."],
+    daily: ["I moved a truck for a movie. Today a duvet cover asked for assistance. I called for assistance.", "They said what doesn’t break you makes you stronger. I was already strong. What is the business case for this?"],
+    food: ["I ordered extra protein. The restaurant charged me like it had to raise the chicken through college.", "Cheat meal. The cheating is happening on the bill."],
+  },
+  oscar: {
+    work: ["He has an open-door policy. The door is open so everyone can hear him avoiding the question.", "I admire his confidence. It seems entirely self-funded."],
+    dating: ["He calls himself an intellectual. He has confused a podcast subscription with a qualification.", "I asked what he brings to a relationship. He listed things he hopes someone else will provide."],
+    tech: ["A software update is a charming way to discover that yesterday was the good version.", "The device promises to simplify my life. It would make a stronger case by asking fewer questions."],
+    money: ["The surcharge is small, they assure me. How odd that they won’t absorb it themselves.", "It’s comforting to know my money is out there having the experiences I cannot afford."],
+    daily: ["One can be both correct and the reason nobody wants to join the group chat.", "He describes himself as brutally honest. Remarkable how the enthusiasm falls entirely on the first word."],
+    food: ["The restaurant has an excellent atmosphere. I ordered the food, which appears to have been a mistake.", "The menu describes the dish as playful. I had rather hoped it would be lunch."],
+  },
+  david: {
+    work: ["The human types “haha no worries.” Its jaw now exerts enough pressure to open a coconut.", "The employee works efficiently. It is rewarded with the work of the employee who does not."],
+    dating: ["The subject claims to hate drama. Its previous three relationships have a shared group chat.", "The human rehearses a casual reply for forty minutes. Casualness requires a remarkable amount of preparation."],
+    tech: ["The smart device requires the human to solve its connection problem. Intelligence has been outsourced in an unexpected direction.", "The human opens its phone to check the time. Forty minutes later, it still does not know the time."],
+    money: ["The human buys in bulk to save money. It now owns sixteen of something it doesn’t like.", "The subject avoids checking its balance. This does not affect the balance, but briefly improves the subject."],
+    daily: ["The human enters a room and forgets why. It returns to the previous room to reload the mission.", "The group chat asks where everyone wants to eat. A society begins to unravel in real time."],
+    food: ["The human orders a salad, then watches the neighboring chips with the focus of a hunting bird.", "The menu describes the portion as generous. No members of the documentary crew agree."],
+  },
+};

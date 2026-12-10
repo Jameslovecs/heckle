@@ -9,7 +9,8 @@ export async function completeAIThread(base: Roast, generate: (post: Reply) => P
     onProgress?.(i + 1, base.posts.length);
     try {
       let text = (await generate(original)).trim().replace(/^['"]|['"]$/g, '');
-      if (text.length < 20 || text.length > 1000 || validateTopic(text.slice(0, 500))) throw new Error('Unusable local model output.');
+      const boilerplate = /^(?:as an? (?:ai|language model)|i (?:can(?:not|’t|'t)|am unable to)|(?:sure[!,.:]?\s*)?here(?:’s|'s| is) (?:a|your)|(?:roast|punchline|explanation):)/i;
+      if (text.length < 20 || text.length > 420 || boilerplate.test(text) || validateTopic(text)) throw new Error('Unusable local model output.');
       if (clean || base.tone === 'gentle') text = cleanText(text);
       posts.push({ ...original, text, origin: 'ai' });
       generated++;

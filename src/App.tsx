@@ -3,9 +3,9 @@ import { Home, Search, Users, Bookmark, UserRound, Settings, Plus, X, MessageCir
 import { Avatar, Brand, EmptyState, FollowButton, Modal, ParodyBadge, RoastCard, Toast } from './components';
 import { Composer } from './Composer';
 import { SettingsPanel, SharePanel, ThreadPanel } from './Panels';
-import { CATEGORIES, dailyPrompt, EDITORIAL, PERSONAS, personaById } from './data';
+import { CATEGORIES, dailyPrompt, EDITORIAL, editorialFeed, editorialById, PERSONAS, personaById } from './data';
 import { cleanText, generateRoast } from './engine';
-import { decodeShare } from './share';
+import { decodeShare, quotePost } from './share';
 import { KEY, parseState, loadState, persistState, toggle, withRoast } from './storage';
 import type { AppState, Category, Roast } from './types';
 
@@ -52,17 +52,18 @@ export default function App() {
   function closeOverlay() { setOverlay(null); if (location.hash.startsWith('#share=')) history.replaceState(null, '', location.pathname + location.search + '#' + page); }
   function createRoast(r: Roast) { setState(s => withRoast(s, r)); setPage('history'); history.replaceState(null, '', location.pathname + location.search + '#history'); setDraft(''); setOverlay({ type: 'thread', id: r.id }); notify('Roast saved to Your posts.'); }
   function updateRoast(r: Roast) { setState(s => withRoast(s, r)); if (shared?.id === r.id) setShared(r); }
-  const all = useMemo(() => { const ids = new Set(state.roasts.map(r => r.id)); return [...state.roasts, ...EDITORIAL.filter(r => !ids.has(r.id))]; }, [state.roasts]);
+  const all = useMemo(() => { const ids = new Set(state.roasts.map(r => r.id)); return [...state.roasts, ...editorialFeed(state.saved).filter(r => !ids.has(r.id))]; }, [state.roasts, state.saved]);
   const matching = (r: Roast) => { const q = query.toLowerCase().trim(); return !q || [r.topic, ...r.posts.map(p => `${p.text} ${personaById(p.personaId).name}`)].some(v => v.toLowerCase().includes(q)); };
   const feed = useMemo(() => all.filter(r => {
     if (page === 'saved') return state.saved.includes(r.id) && matching(r);
     if (page === 'history') return state.roasts.some(x => x.id === r.id) && matching(r);
+    if (/^editorial-\d+$/.test(r.id)) return false;
     if (state.hidden.includes(r.id)) return false;
     if (category !== 'all' && r.category !== category) return false;
     if (page === 'home' && tab === 'following' && !r.posts.some(p => state.following.includes(p.personaId))) return false;
     return matching(r);
   }), [all, state.saved, state.hidden, state.following, state.roasts, category, page, tab, query]);
-  const selectedRoast = overlay?.type === 'thread' ? (shared?.id === overlay.id ? shared : null) ?? state.roasts.find(r => r.id === overlay.id) ?? EDITORIAL.find(r => r.id === overlay.id) : null;
+  const selectedRoast = overlay?.type === 'thread' ? (shared?.id === overlay.id ? shared : null) ?? state.roasts.find(r => r.id === overlay.id) ?? editorialById(overlay.id) : null;
   function save(r: Roast) { if (!state.saved.includes(r.id) && state.saved.length >= 100) { notify('Your 100 bookmark slots are full. Unsave a roast or export a backup first.'); return; } setState(s => { const next = r.source !== 'editorial' || shared?.id === r.id ? withRoast(s, r) : s; return { ...next, saved: toggle(s.saved, r.id) }; }); notify(state.saved.includes(r.id) ? 'Bookmark removed.' : 'Added to Bookmarks.'); }
   function follow(id: string) { setState(s => ({ ...s, following: toggle(s.following, id) })); }
   const card = (r: Roast) => <RoastCard key={r.id} roast={r} saved={state.saved.includes(r.id)} liked={state.liked.includes(r.id)} clean={state.preferences.clean} onLike={() => setState(s => ({ ...s, liked: toggle(s.liked, r.id) }))} onSave={() => save(r)} onShare={() => setOverlay({ type: 'share', roast: r })} onOpen={() => setOverlay({ type: 'thread', id: r.id })} onProfile={id => setOverlay({ type: 'profile', id })} onHide={() => { setState(s => ({ ...s, hidden: [...new Set([...s.hidden, r.id])] })); notify('Hidden from the feed. Reset hidden posts at the bottom of the feed.'); }}/>;
@@ -70,7 +71,7 @@ export default function App() {
   const characters = PERSONAS.filter(p => [p.name, p.handle, p.inspiration, p.bio].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
   function quickRoast() {
     try {
-      const roast = generateRoast(draft, ['gordon', 'elon', 'taylor'], state.preferences.tone, Date.now(), state.preferences.clean);
+      const roast = generateRoast(draft, ['gordon', 'elon', 'taylor'], state.preferences.tone, Date.now(), state.preferences.clean, state.roasts.flatMap(r => r.posts.map(p => p.text)));
       setState(s => withRoast(s, roast));
       setDraft(''); setDraftError(''); setTab('you'); setQuery('');
       setOverlay({ type: 'thread', id: roast.id });
@@ -113,8 +114,8 @@ export default function App() {
     </aside></div></div>
     <nav className="mobile-nav" aria-label="Mobile navigation">{NAV.map(({ id, label, icon: Icon }) => <button key={id} className={page === id ? 'active' : ''} aria-label={label} aria-current={page === id ? 'page' : undefined} onClick={() => go(id)}><Icon size={24} strokeWidth={page === id ? 2.5 : 1.8}/></button>)}</nav>
     <button className="mobile-create" onClick={() => setOverlay({ type: 'compose' })} aria-label="Create a roast"><Plus size={27}/></button>
-    {overlay?.type === 'compose' && <Modal title="New roast" subtitle="Choose up to three characters." onClose={closeOverlay}><Composer preferences={state.preferences} initialTopic={overlay.topic} initialCast={overlay.cast} onCreate={createRoast} onSettings={() => setSettings(true)}/></Modal>}
-    {overlay?.type === 'thread' && selectedRoast && <Modal title={shared?.id === selectedRoast.id ? 'Shared thread' : 'Thread'} onClose={closeOverlay}><ThreadPanel key={selectedRoast.id} roast={selectedRoast} saved={state.saved.includes(selectedRoast.id)} clean={state.preferences.clean} onSave={() => save(selectedRoast)} onShare={() => setOverlay({ type: 'share', roast: selectedRoast })} onUpdate={updateRoast} onRemix={() => setOverlay({ type: 'compose', topic: selectedRoast.topic, cast: [...new Set(selectedRoast.posts.filter(p => p.personaId !== 'you').map(p => p.personaId))].slice(0, 3) })} notify={notify}/></Modal>}
+    {overlay?.type === 'compose' && <Modal title="New roast" subtitle="Choose up to three characters." onClose={closeOverlay}><Composer recentPosts={state.roasts.flatMap(r => r.posts.map(p => p.text))} preferences={state.preferences} initialTopic={overlay.topic} initialCast={overlay.cast} onCreate={createRoast} onSettings={() => setSettings(true)}/></Modal>}
+    {overlay?.type === 'thread' && selectedRoast && <Modal title={shared?.id === selectedRoast.id ? 'Shared thread' : 'Thread'} onClose={closeOverlay}><ThreadPanel key={selectedRoast.id} roast={selectedRoast} saved={state.saved.includes(selectedRoast.id)} clean={state.preferences.clean} onSave={() => save(selectedRoast)} onShare={postId => setOverlay({ type: 'share', roast: postId ? quotePost(selectedRoast, postId) : selectedRoast })} onUpdate={updateRoast} onRemix={() => setOverlay({ type: 'compose', topic: selectedRoast.topic, cast: [...new Set(selectedRoast.posts.filter(p => p.personaId !== 'you').map(p => p.personaId))].slice(0, 3) })} notify={notify}/></Modal>}
     {overlay?.type === 'share' && <Modal title="Share roast" onClose={closeOverlay}><SharePanel roast={state.preferences.clean ? { ...overlay.roast, topic: cleanText(overlay.roast.topic), posts: overlay.roast.posts.map(p => ({ ...p, text: cleanText(p.text) })) } : overlay.roast} notify={notify}/></Modal>}
     {overlay?.type === 'profile' && (() => { const p = personaById(overlay.id); return <Modal title={p.name} subtitle={'@' + p.handle} onClose={closeOverlay}><div className="profile-banner"><Avatar persona={p} size={76}/><FollowButton following={state.following.includes(p.id)} onClick={() => follow(p.id)}/></div><div className="profile-body"><ParodyBadge/><p className="profile-bio">{p.bio}</p><p className="profile-note">A fictional parody inspired by {p.inspiration}. Not affiliated, endorsed, or a real account.</p><button className="primary" onClick={() => setOverlay({ type: 'compose', cast: [p.id] })}>Roast with {p.name}</button><h3>Posts</h3>{EDITORIAL.filter(r => r.posts[0].personaId === p.id).slice(0, 2).map(r => <blockquote key={r.id}>{state.preferences.clean ? cleanText(r.posts[0].text) : r.posts[0].text}</blockquote>)}</div></Modal>; })()}
     {settings && <Modal title="Settings" onClose={() => setSettings(false)}><SettingsPanel state={state} onState={setState} notify={notify}/></Modal>}

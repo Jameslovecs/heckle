@@ -12,14 +12,14 @@ No sign-up, API key, paid inference, ads, or analytics. The default experience w
 
 ## What works
 
-- Simple, continuous timeline with 24 original editorial posts, For you / Following tabs, search, and topic filters in Explore.
+- Simple, continuous timeline with 40 original feed items, including eight cast conversations, For you / Following tabs, search, and topic filters in Explore.
 - Eight fictional parody characters with original illustrations, distinct comedy styles, profiles, and personal follow preferences.
 - Roast directly from the Home composer, or choose one to three characters and Gentle, Spicy, or Savage heat.
-- **Instant mode:** an original comedy library with 192 category-specific lines, 176 scenario-specific lines, and character-specific introductions and endings. Topics such as Friday meetings, subscriptions, printers, rent, and ghosting get focused material. This is a comedy remix engine, not an LLM.
+- **Instant mode:** 608 complete, originally written jokes: 512 lines across 16 specific scenes and 96 broader category fallbacks. No stock introductions or appended punchlines. Topics such as Friday meetings, subscriptions, printers, rent, and ghosting get focused material. Repeat creation uses unseen material first, then rotates older lines. This is a finite written comedy engine, not an LLM. See the [research and editing guide](docs/COMEDY.md).
 - **Optional Local AI:** real WebGPU inference using WebLLM and a small Llama 3.2 model. Enabled only after a visitor explicitly starts the model download. Prompts stay on the device.
 - Follow-up replies, remixes, bookmarks, local likes, and your own thread history.
 - Self-contained compressed share links: another visitor can open the thread without a database or your local storage. Includes up to 12 messages.
-- Downloadable PNG cards with visible parody attribution; copyable text; native share-sheet support where available.
+- Share an individual character reply or a whole thread. Single-reply PNGs put the joke first, with context and visible parody attribution; copyable text; native share-sheet support where available.
 - Local persistence with cross-tab synchronization, JSON backup/restore, profanity filtering, and data deletion controls.
 - Keyboard shortcuts: `/` searches, `N` opens the composer, `Ctrl/⌘ + Enter` submits, and `Escape` closes a dialog.
 - Installable web-app metadata and home-screen icons. Internet is required to open the app; once open, Instant generation runs locally.
@@ -98,13 +98,14 @@ All rendered user text goes through React text nodes; there is no user HTML rend
 | `src/Composer.tsx` | Topic, cast, heat, Instant/AI creation flow |
 | `src/Panels.tsx` | Threads, replies, image export, settings, backups |
 | `src/components.tsx` | Original SVG characters and reusable UI |
-| `src/data.ts` | Cast, daily prompts, original editorial feed |
-| `src/engine.ts` / `src/scenarios.ts` | Instant comedy engine and situational writing |
+| `src/data.ts` / `src/editorial.ts` | Cast, daily prompts, original posts and conversations |
+| `src/engine.ts` / `src/scenarios.ts` / `src/material.ts` | Instant comedy engine and situational writing |
 | `src/ai.ts` / `src/ai.worker.ts` | Optional local model lifecycle and inference |
 | `src/share.ts` | Bounded share codec, plain text and PNG generation |
 | `src/storage.ts` | Schema validation, persistence, history limits |
 | `public/sw.js` | Cleanup worker for the initial offline-cache experiment |
 | `tests/core.test.ts` | Core flow, malformed input, sharing, persistence tests |
+| `docs/COMEDY.md` | Research sources, character voices, editing rules, content boundaries |
 | `docs/QA.md` | Release verification and manual regression checklist |
 
 ## Honest boundaries

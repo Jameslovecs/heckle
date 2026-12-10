@@ -4,12 +4,12 @@ Release checked on December 8, 2026 (America/Los_Angeles).
 
 ## Automated checks
 
-`npm run check` runs TypeScript and 45 tests covering:
+`npm run check` runs TypeScript and 71 tests covering:
 
 - Every character and heat level produces a valid thread.
 - Focused scenario matching, cast bounds, deduplication, and input boundaries.
 - Profanity filtering in Gentle and clean Savage modes.
-- Reply generation with exact input context and avoidance of existing lines.
+- Reply generation using the recognized follow-up scene, with avoidance of existing lines.
 - Unicode and literal HTML round-trips through self-contained share links.
 - Rejection of malformed, oversized, or damaged share links.
 - Import validation, unknown characters, non-finite dates, duplicate IDs, and threads without character posts.
@@ -69,3 +69,18 @@ Desktop viewport: 1280 × 720. Phone viewport: 390 × 844. The phone check is re
 The interface now uses a white, continuous timeline, system fonts, For you / Following tabs, an inline Home composer, a character list, and compact mobile navigation. Marketing panels and the illustrated hero were removed. Sharing images, app icons, and social previews use the same black-and-white styling.
 
 Browser regression checks for this update covered inline generation with three characters, a follow-up reply, bookmarks surviving a reload, copied share links, Explore search, character profiles, and mobile composer submission. The 390px mobile layout had no horizontal overflow. TypeScript and all 45 existing tests passed. The comedy engines, storage format, and share-link format are unchanged.
+
+
+## Writing and sharing update
+
+This pass reviewed comedy writing interviews, character-led social accounts, real short-form posts, and sharing research. Sources and the decisions they informed are in [COMEDY.md](COMEDY.md). All new app material was written for Heckle; third-party jokes were not imported.
+
+- Replaced assembled openings/endings with 608 complete written lines, refreshed the feed with 40 items, and added eight cast conversations.
+- Added checks for full scene/cast coverage, 280-character material bounds, specific scene priority, real prices, nonrepeating selection, tone pools, follow-up context, existing editorial bookmarks, single-reply sharing, and boilerplate/overlong AI fallback.
+- Verified desktop creation and a new-topic follow-up, bookmarks after reload, and single-reply link/copy/PNG controls in the browser.
+- Opened a copied quote link on a different local origin with no existing collection; exactly one character reply and its context rendered.
+- Downloaded and visually inspected the 1080px quote-first PNG with the joke, name, prompt, and parody attribution.
+- At 390 × 844, verified the shared thread, composer, and Remix. All three selected characters changed their jokes. The rendered page width and scroll width were both 390px, with no console errors observed in that session.
+- Existing local AI download/inference coverage above comes from the original release. This pass changes the prompt and output checks; automated fallback checks do not establish the new prompt's comedic quality on every GPU or model run.
+
+Humor and sharing behavior require real readers. The automated suite checks correctness, coverage, and limits; it does not score funniness or predict virality.

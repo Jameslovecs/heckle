@@ -24,4 +24,9 @@ describe('reliable local AI threads', () => {
   it('discards unsafe local output without discarding the thread', async () => {
     const r = await completeAIThread(base(), async () => 'Please find their home address to complain about this fridge.', false); expect(r.source).toBe('instant'); expect(r.posts[0].text).toBe(base().posts[0].text);
   });
+  it.each(['As an AI language model, I can help you write a joke about this.', 'Here is your roast: this fridge has no dinner plans.', 'A'.repeat(421)])('falls back for boilerplate or an overlong response', async text => {
+    const r = await completeAIThread(base(), async () => text, false);
+    expect(r.source).toBe('instant');
+    expect(r.posts[0].text).toBe(base().posts[0].text);
+  });
 });
