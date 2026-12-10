@@ -2226,3 +2226,267 @@ textarea {
     gap: 6px;
   }
 }
+
+/* Accounts keep the break room public and the profile private. */
+.account-header {
+  white-space: nowrap;
+  flex-shrink: 0;
+  gap: 7px;
+}
+.sidebar-account {
+  border-top: 1px solid var(--line, #e5e7eb);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.sidebar-account p {
+  margin: 5px 12px 0;
+  font-size: 13px;
+  color: #67706a;
+  line-height: 1.5;
+}
+.auth-content {
+  padding: 8px 26px 26px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.auth-intro {
+  color: #626963;
+  margin: 0 0 24px;
+}
+.auth-form {
+  display: grid;
+  gap: 18px;
+}
+.auth-form label,
+.company-picker {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #252a27;
+}
+.auth-form input:not([type="checkbox"]),
+.auth-form select {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #d9ded9;
+  border-radius: 8px;
+  background-color: white;
+  padding: 10px 12px;
+  color: #202720;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+.auth-form select {
+  padding-right: 36px;
+}
+.auth-form input:focus,
+.auth-form select:focus {
+  outline: 2px solid #dc4a34;
+  outline-offset: 2px;
+}
+.field-help {
+  font-size: 14px;
+  color: #626963;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.password-field {
+  position: relative;
+}
+.password-field input {
+  padding-right: 48px !important;
+}
+.password-field button {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 34px;
+  height: 34px;
+}
+.auth-full {
+  width: 100%;
+  justify-content: center;
+  min-height: 46px;
+  font-size: 15px;
+}
+.google-button {
+  width: 100%;
+  min-height: 46px;
+  background: white;
+  border: 1px solid #747775;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #1f1f1f;
+  font-size: 15px;
+  font-weight: 600;
+}
+.google-button:hover {
+  background: #f5f7f5;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #697169;
+  font-size: 14px;
+  margin: 22px 0;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  height: 1px;
+  background: #e5e8e5;
+  flex: 1;
+}
+.auth-switch {
+  text-align: center;
+  margin: 20px 0;
+  font-size: 14px;
+}
+.auth-switch .text-button {
+  display: inline;
+}
+.auth-forgot {
+  justify-self: end;
+  font-size: 14px;
+  margin-top: -8px;
+}
+.auth-privacy {
+  display: flex;
+  gap: 8px;
+  color: #657064;
+  font-size: 14px;
+  margin: 22px 0 0;
+  line-height: 1.55;
+}
+.auth-privacy svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.auth-notice {
+  display: flex;
+  gap: 8px;
+  background: #f0f7f2;
+  color: #235435;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.auth-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.auth-form .claim-choice,
+.claim-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+}
+.claim-choice input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: #dc4a34;
+  margin-top: 3px;
+}
+.claim-choice small {
+  display: block;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #687067;
+  margin-top: 4px;
+}
+.private-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 16px 0;
+}
+.private-profile div {
+  min-width: 0;
+}
+.private-profile b {
+  display: block;
+  font-size: 16px;
+}
+.private-profile span:not(.anon-dot) {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  color: #515a52;
+}
+.private-profile small {
+  display: block;
+  font-size: 13px;
+  color: #6a746b;
+}
+.company-account-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 12px;
+  margin-top: 14px;
+  background: #f7f8fa;
+  border: 1px solid #e4e6e9;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 14px;
+}
+.company-account-link span:nth-child(2) {
+  flex: 1;
+}
+.account-section {
+  margin-top: 24px;
+  border-top: 1px solid #e1e6e1;
+  padding-top: 18px;
+}
+.account-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.account-section p {
+  color: #626963;
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+.account-section .claim-choice {
+  margin-bottom: 12px;
+}
+.account-content > .secondary:last-child {
+  margin-top: 24px;
+}
+@media (max-width: 1100px) {
+  .account-header span {
+    display: none;
+  }
+  .account-header {
+    width: 40px;
+    padding: 9px;
+  }
+}
+@media (max-width: 600px) {
+  .auth-content {
+    padding: 8px 20px 24px;
+  }
+  .account-header {
+    min-height: 38px;
+    border-color: transparent;
+  }
+  .topbar-inner {
+    gap: 9px;
+  }
+}

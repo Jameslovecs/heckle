@@ -292,10 +292,13 @@ export function About({
         </p>
         <h3>Anonymous to other readers</h3>
         <p>
-          No name, email or employer verification. You get a different nickname
-          in each thread. A private browser key lets you edit your posts and
-          keeps one reaction or vote per browser session. Clearing browser data
-          loses that access.
+          You get a different nickname in each thread. Browse or post as a
+          guest, or create an account with email or Google to manage your posts
+          across devices. Your email, Google name and photo never appear
+          publicly. Company choice is private and self-reported; we do not
+          verify employment. A guest’s editing access lives in a private browser
+          key. Clearing browser data loses that access unless you first connect
+          those posts to an account.
         </p>
         <p>
           Posts and replies are public. Don’t include names, contact details,
@@ -320,10 +323,14 @@ export function About({
         <h3>Your data</h3>
         <p>
           Drafts, saved posts and followed boards stay on this device. Published
-          content lives in our shared database. Remove your posts or replies to
-          hide them publicly; removed content remains stored for restoration and
-          moderation. Short-lived rate-limit records use daily salted hashes of
-          connection addresses.
+          content lives in our shared database. Firebase handles account sign-in
+          and stores account email and authentication information. Heckle stores
+          a hashed account identifier and your private company preference, never
+          passwords. Connecting guest posts transfers ownership without changing
+          public nicknames. Remove your posts or replies to hide them publicly;
+          removed content remains stored for restoration and moderation.
+          Short-lived rate-limit records use daily salted hashes of connection
+          addresses.
         </p>
         <div className="inline-actions">
           <button className="secondary" onClick={clearHidden}>

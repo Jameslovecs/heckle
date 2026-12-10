@@ -1,3 +1,5 @@
+import { authConfig, firebaseUid, type AuthEnv } from "./auth";
+import { COMPANIES } from "../src/workplace/catalog";
 import { SEED_POSTS } from "../src/workplace/editorial";
 import type { Comment, Post, Reaction } from "../src/workplace/types";
 import {
@@ -19,7 +21,7 @@ export interface Database {
     statements: Statement[],
   ): Promise<{ results: T[]; meta: { changes?: number } }[]>;
 }
-export interface Env {
+export interface Env extends AuthEnv {
   DB: Database;
   ADMIN_TOKEN: string;
   RATE_SECRET: string;
@@ -95,6 +97,14 @@ function nickname(hash: string, postId: string) {
   n >>>= 0;
   return `${adjectives[n % adjectives.length]}${nouns[Math.floor(n / 12) % nouns.length]}${(n >>> 16).toString(16).slice(0, 3)}`;
 }
+async function threadNickname(env: Env, hash: string, postId: string) {
+  const original = await env.DB.prepare(
+    "SELECT author FROM (SELECT author,0 AS priority,created_at FROM posts WHERE id=? AND author_hash=? UNION ALL SELECT author,1 AS priority,created_at FROM comments WHERE post_id=? AND author_hash=?) ORDER BY priority,created_at LIMIT 1",
+  )
+    .bind(postId, hash, postId, hash)
+    .first<{ author: string }>();
+  return original?.author ?? nickname(hash, postId);
+}
 function originAllowed(origin: string, request: Request, env: Env) {
   if ([PRIMARY, MIRROR, new URL(request.url).origin].includes(origin))
     return true;
@@ -157,6 +167,27 @@ async function actor(
 ): Promise<string | null> {
   const token =
     request.headers.get("Authorization")?.replace(/^Bearer /, "") ?? "";
+  if (token.includes(".")) {
+    const uid = await firebaseUid(request, env, token);
+    const hash = await digest(`firebase:${env.FIREBASE_PROJECT_ID}:${uid}`);
+    const existing = await env.DB.prepare(
+      "SELECT actor_hash FROM accounts WHERE actor_hash=?",
+    )
+      .bind(hash)
+      .first();
+    if (!existing) {
+      const now = Date.now();
+      await env.DB.batch([
+        env.DB.prepare(
+          "INSERT OR IGNORE INTO actors(token_hash,created_at) VALUES(?,?)",
+        ).bind(hash, now),
+        env.DB.prepare(
+          "INSERT OR IGNORE INTO accounts(actor_hash,created_at,updated_at) VALUES(?,?,?)",
+        ).bind(hash, now, now),
+      ]);
+    }
+    return hash;
+  }
   if (!/^[a-f0-9]{64}$/.test(token)) {
     if (required)
       throw new ApiError(401, "Your anonymous session needs to be refreshed.");
@@ -164,7 +195,7 @@ async function actor(
   }
   const hash = await digest(token),
     row = await env.DB.prepare(
-      "SELECT token_hash FROM actors WHERE token_hash=?",
+      "SELECT token_hash FROM actors WHERE token_hash=? AND NOT EXISTS (SELECT 1 FROM guest_claims WHERE guest_hash=actors.token_hash)",
     )
       .bind(hash)
       .first();
@@ -449,7 +480,111 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       }
       throw new ApiError(404, "Moderator action not found.");
     }
+    if (path === "/api/auth/config" && request.method === "GET")
+      return reply(authConfig(request, env));
     const who = await actor(request, env, request.method === "POST");
+    if (path === "/api/account" || path.startsWith("/api/account/")) {
+      const profile = who
+        ? await env.DB.prepare(
+            "SELECT company,created_at AS createdAt,updated_at AS updatedAt FROM accounts WHERE actor_hash=?",
+          )
+            .bind(who)
+            .first<{
+              company: string | null;
+              createdAt: number;
+              updatedAt: number;
+            }>()
+        : null;
+      if (!profile) throw new ApiError(401, "Sign in to manage your account.");
+      if (path === "/api/account" && request.method === "GET")
+        return reply({ profile });
+      if (path === "/api/account/company" && request.method === "POST") {
+        const body = await jsonBody(request);
+        if (!COMPANIES.some((c) => c.id === body.company))
+          throw new ApiError(400, "Choose a company from the list.");
+        await limit(env, "profile:" + who, 30);
+        const now = Date.now();
+        await env.DB.prepare(
+          "UPDATE accounts SET company=?,updated_at=? WHERE actor_hash=?",
+        )
+          .bind(body.company, now, who)
+          .run();
+        return reply({
+          profile: { ...profile, company: body.company, updatedAt: now },
+        });
+      }
+      if (path === "/api/account/claim" && request.method === "POST") {
+        const body = await jsonBody(request);
+        if (
+          typeof body.guestToken !== "string" ||
+          !/^[a-f0-9]{64}$/.test(body.guestToken)
+        )
+          throw new ApiError(
+            400,
+            "This browser has no guest session to connect.",
+          );
+        await limit(env, "claim:" + who, 20);
+        const guest = await digest(body.guestToken);
+        if (
+          !(await env.DB.prepare(
+            "SELECT token_hash FROM actors WHERE token_hash=?",
+          )
+            .bind(guest)
+            .first())
+        )
+          throw new ApiError(404, "This guest session is no longer available.");
+        // Every transfer is conditional on winning the unique claim inside this atomic batch.
+        const guard =
+          "EXISTS (SELECT 1 FROM guest_claims WHERE guest_hash=? AND account_hash=?)";
+        await env.DB.batch([
+          env.DB.prepare(
+            "INSERT OR IGNORE INTO guest_claims(guest_hash,account_hash,claimed_at) VALUES(?,?,?)",
+          ).bind(guest, who, Date.now()),
+          ...["posts", "comments"].map((table) =>
+            env.DB.prepare(
+              `UPDATE ${table} SET author_hash=? WHERE author_hash=? AND ${guard}`,
+            ).bind(who, guest, guest, who),
+          ),
+          ...[
+            {
+              table: "reactions",
+              columns: "post_id,actor_hash,kind",
+              select: "post_id,?,kind",
+            },
+            {
+              table: "votes",
+              columns: "post_id,actor_hash,choice",
+              select: "post_id,?,choice",
+            },
+            {
+              table: "reports",
+              columns:
+                "target_kind,target_id,actor_hash,reason,created_at,status",
+              select: "target_kind,target_id,?,reason,created_at,status",
+            },
+          ].flatMap(({ table, columns, select }) => [
+            env.DB.prepare(
+              `INSERT OR IGNORE INTO ${table}(${columns}) SELECT ${select} FROM ${table} WHERE actor_hash=? AND ${guard}`,
+            ).bind(who, guest, guest, who),
+            env.DB.prepare(
+              `DELETE FROM ${table} WHERE actor_hash=? AND ${guard}`,
+            ).bind(guest, guest, who),
+          ]),
+        ]);
+        const claimed = await env.DB.prepare(
+          "SELECT account_hash FROM guest_claims WHERE guest_hash=?",
+        )
+          .bind(guest)
+          .first<{ account_hash: string }>();
+        if (claimed?.account_hash !== who)
+          throw new ApiError(
+            409,
+            "These guest posts are already connected to another account.",
+          );
+        return reply({ ok: true });
+      }
+      throw new ApiError(404, "Account action not found.");
+    }
     if (path === "/api/feed" && request.method === "GET") {
       const conditions: string[] = [],
         args: unknown[] = [];
@@ -639,7 +774,14 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
         await env.DB.prepare(
           "INSERT INTO comments(id,post_id,body,author_hash,author,created_at) VALUES(?,?,?,?,?,?)",
         )
-          .bind(b.id, id, body, who, nickname(who!, id), Date.now())
+          .bind(
+            b.id,
+            id,
+            body,
+            who,
+            await threadNickname(env, who!, id),
+            Date.now(),
+          )
           .run();
         return reply(
           {

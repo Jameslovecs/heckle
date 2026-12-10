@@ -6,7 +6,11 @@ import type { Draft, Post } from "./types";
 import { Dialog } from "./ui";
 const DRAFT_KEY = "heckle:draft:v2";
 export type Starter = Partial<Omit<Draft, "id">>;
-function initial(post: Post | undefined, starter: Starter | undefined): Draft {
+function initial(
+  post: Post | undefined,
+  starter: Starter | undefined,
+  defaultCompany: string,
+): Draft {
   if (post)
     return {
       id: post.id,
@@ -42,7 +46,7 @@ function initial(post: Post | undefined, starter: Starter | undefined): Draft {
     id: crypto.randomUUID(),
     title: "",
     body: "",
-    company: "everywhere",
+    company: defaultCompany,
     channel: "boss",
     mood: "roast",
     options: [],
@@ -52,15 +56,19 @@ function initial(post: Post | undefined, starter: Starter | undefined): Draft {
 export function Composer({
   post,
   starter,
+  defaultCompany = "everywhere",
   onClose,
   onPublish,
 }: {
   post?: Post;
   starter?: Starter;
+  defaultCompany?: string;
   onClose: () => void;
   onPublish: (post: Post) => void;
 }) {
-  const [draft, setDraft] = useState(() => initial(post, starter)),
+  const [draft, setDraft] = useState(() =>
+      initial(post, starter, defaultCompany),
+    ),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [saved, setSaved] = useState(true);

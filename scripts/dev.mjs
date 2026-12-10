@@ -25,6 +25,11 @@ const mf = new Miniflare(
       ADMIN_TOKEN: "local-preview-moderator",
       RATE_SECRET: "local-preview-rate-key",
       LOCAL_DEV: "1",
+      AUTH_EMULATOR: "1",
+      FIREBASE_PROJECT_ID: "demo-heckle",
+      FIREBASE_API_KEY: "demo-heckle-public-key",
+      FIREBASE_AUTH_DOMAIN: "demo-heckle.firebaseapp.com",
+      FIREBASE_APP_ID: "demo-heckle-local",
     },
   }),
 );

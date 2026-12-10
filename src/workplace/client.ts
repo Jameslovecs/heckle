@@ -1,3 +1,4 @@
+import type { AccountProfile, AuthConfiguration } from "./account-types";
 import type {
   Comment,
   Draft,
@@ -18,6 +19,30 @@ try {
 } catch {
   /* A session can still work in memory. */
 }
+let accountToken: (refresh?: boolean) => Promise<string | null> = async () =>
+  null;
+export function setAccountTokenProvider(provider: typeof accountToken) {
+  accountToken = provider;
+}
+export function hasGuestSession() {
+  return !!memoryToken;
+}
+function forgetGuest() {
+  memoryToken = "";
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* Memory mode. */
+  }
+}
+export async function connectGuestPosts() {
+  if (!memoryToken) return;
+  const guestToken = memoryToken;
+  const token = await accountToken();
+  if (!token) throw new Error("Sign in before connecting guest posts.");
+  await raw("/account/claim", "POST", { guestToken }, token);
+  if (memoryToken === guestToken) forgetGuest();
+}
 let pendingSession: Promise<string> | null = null;
 export class RequestError extends Error {
   constructor(
@@ -31,9 +56,10 @@ async function raw<T>(
   path: string,
   method: string,
   body?: unknown,
-  token = memoryToken,
+  token?: string,
   signal?: AbortSignal,
 ): Promise<T> {
+  token ??= (await accountToken()) ?? memoryToken;
   const controller = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -113,6 +139,18 @@ async function session(): Promise<string> {
   return pendingSession;
 }
 async function write<T>(path: string, body: unknown): Promise<T> {
+  const signedIn = await accountToken();
+  if (signedIn) {
+    try {
+      return await raw<T>(path, "POST", body, signedIn);
+    } catch (e) {
+      if (e instanceof RequestError && e.status === 401) {
+        const refreshed = await accountToken(true);
+        if (refreshed) return raw<T>(path, "POST", body, refreshed);
+      }
+      throw e;
+    }
+  }
   try {
     return await raw<T>(path, "POST", body, await session());
   } catch (e) {
@@ -129,8 +167,13 @@ async function write<T>(path: string, body: unknown): Promise<T> {
   }
 }
 export const api = {
+  authConfig: () =>
+    raw<AuthConfiguration>("/auth/config", "GET", undefined, ""),
+  account: () => raw<{ profile: AccountProfile }>("/account", "GET"),
+  company: (company: string) =>
+    write<{ profile: AccountProfile }>("/account/company", { company }),
   feed: (query: URLSearchParams, signal?: AbortSignal) =>
-    raw<Feed>("/feed?" + query, "GET", undefined, memoryToken, signal),
+    raw<Feed>("/feed?" + query, "GET", undefined, undefined, signal),
   post: (id: string, offset = 0) =>
     raw<{ post: Post; comments: Comment[]; nextOffset: number | null }>(
       `/posts/${encodeURIComponent(id)}?commentsOffset=${offset}`,

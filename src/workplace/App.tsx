@@ -16,7 +16,10 @@ import {
   Menu,
   Check,
   RefreshCw,
+  UserRound,
 } from "lucide-react";
+import { AccountDialog, AuthDialog } from "./Account";
+import { useAccount } from "./auth";
 import { api, loadPreferences, savePreferences, messageOf } from "./client";
 import {
   COMPANIES,
@@ -40,6 +43,9 @@ function postFromUrl() {
   return new URL(location.href).searchParams.get("post");
 }
 export default function WorkplaceApp() {
+  const account = useAccount();
+  const [authDialog, setAuthDialog] = useState<"signup" | "login" | null>(null);
+  const [accountDialog, setAccountDialog] = useState(false);
   const [page, setPage] = useState(route),
     [postId, setPostId] = useState(postFromUrl),
     [prefs, setPrefs] = useState<LocalPreferences>(loadPreferences),
@@ -103,6 +109,12 @@ export default function WorkplaceApp() {
       .then((d) => setWins(d.posts.slice(0, 3)))
       .catch(() => {});
   }, [refresh]);
+  useEffect(() => {
+    setRefresh((n) => n + 1);
+    setDetailRefresh((n) => n + 1);
+    setComposer(null);
+    if (!account.user) setAccountDialog(false);
+  }, [account.user?.uid]);
   const isFeed = !["companies", "breakroom", "admin"].includes(page);
   const company = page.startsWith("company/") ? page.slice(8) : null,
     channel = page.startsWith("channel/") ? page.slice(8) : null;
@@ -382,6 +394,17 @@ export default function WorkplaceApp() {
             <span>Write a post</span>
           </button>
           <button
+            className="account-header secondary"
+            aria-label={account.user ? "My account" : "Sign up"}
+            disabled={!account.ready}
+            onClick={() =>
+              account.user ? setAccountDialog(true) : setAuthDialog("signup")
+            }
+          >
+            <UserRound size={18} />
+            <span>{account.user ? "My account" : "Sign up"}</span>
+          </button>
+          <button
             className="icon-button mobile-menu-toggle"
             aria-label="Open navigation"
             onClick={() => setMobileMenu(!mobileMenu)}
@@ -401,7 +424,14 @@ export default function WorkplaceApp() {
         <aside className={"sidebar" + (mobileMenu ? " mobile-open" : "")}>
           <div className="main-links">
             {nav("home", "All conversations", House)}
-            {nav("boards", "My company boards", Building2)}
+            {account.profile?.company &&
+              account.profile.company !== "everywhere" &&
+              nav(
+                "company/" + account.profile.company,
+                "My company",
+                Building2,
+              )}
+            {nav("boards", "Following", Building2)}
             {nav("wins", "Small wins", PartyPopper)}
           </div>
           <div className="nav-section-label">CHANNELS</div>
@@ -450,6 +480,19 @@ export default function WorkplaceApp() {
             {nav("saved", "Saved posts", Bookmark)}
             {nav("mine", "Your posts", MessageSquareText)}
             {nav("breakroom", "Take a break", Coffee)}
+          </div>
+          <div className="sidebar-account">
+            <button
+              className="nav-item"
+              onClick={() => {
+                setMobileMenu(false);
+                account.user ? setAccountDialog(true) : setAuthDialog("login");
+              }}
+            >
+              <UserRound size={20} />
+              <span>{account.user ? "Account & company" : "Log in"}</span>
+            </button>
+            {!account.user && <p>Keep your posts. Lose the name tag.</p>}
           </div>
           <div className="sidebar-foot">
             <button onClick={() => setAbout(true)}>About & privacy</button>
@@ -788,6 +831,7 @@ export default function WorkplaceApp() {
         <Composer
           post={composer.post}
           starter={composer.starter}
+          defaultCompany={account.profile?.company ?? "everywhere"}
           onClose={() => setComposer(null)}
           onPublish={(p) => {
             setComposer(null);
@@ -811,6 +855,32 @@ export default function WorkplaceApp() {
           onClose={() => setReport(null)}
           toast={notify}
           onReported={() => {
+            setRefresh((n) => n + 1);
+            setDetailRefresh((n) => n + 1);
+          }}
+        />
+      )}
+      {authDialog && (
+        <AuthDialog
+          initialMode={authDialog}
+          onClose={() => setAuthDialog(null)}
+          onDone={() => {
+            setAuthDialog(null);
+            setAccountDialog(true);
+            setRefresh((n) => n + 1);
+            setDetailRefresh((n) => n + 1);
+            notify("You’re in. Your identity stays out of the conversation.");
+          }}
+        />
+      )}
+      {accountDialog && account.user && (
+        <AccountDialog
+          onClose={() => setAccountDialog(false)}
+          onBoard={(id) => {
+            setAccountDialog(false);
+            navigate("company/" + id);
+          }}
+          onChanged={() => {
             setRefresh((n) => n + 1);
             setDetailRefresh((n) => n + 1);
           }}

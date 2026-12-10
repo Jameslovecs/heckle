@@ -1,5 +1,5 @@
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import assert from "node:assert/strict";
 const mf = new Miniflare(
   convertV4MiniflareOptions({
@@ -16,7 +16,14 @@ const mf = new Miniflare(
 );
 try {
   const db = await mf.getD1Database("DB");
-  const sql = await readFile("drizzle/0000_workplace.sql", "utf8");
+  const sql = (
+    await Promise.all(
+      (await readdir("drizzle"))
+        .filter((f) => f.endsWith(".sql"))
+        .sort()
+        .map((f) => readFile("drizzle/" + f, "utf8")),
+    )
+  ).join("\n--> statement-breakpoint\n");
   await db.batch(
     sql
       .split("--> statement-breakpoint")

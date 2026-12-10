@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { build } from "esbuild";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { validateDraft } from "../worker/validation";
 import { SEED_POSTS } from "../src/workplace/editorial";
 let mf: Miniflare;
@@ -68,7 +68,14 @@ beforeAll(async () => {
     }),
   );
   const db = await mf.getD1Database("DB");
-  const sql = await readFile("drizzle/0000_workplace.sql", "utf8");
+  const sql = (
+    await Promise.all(
+      (await readdir("drizzle"))
+        .filter((f) => f.endsWith(".sql"))
+        .sort()
+        .map((f) => readFile("drizzle/" + f, "utf8")),
+    )
+  ).join("\n--> statement-breakpoint\n");
   await db.batch(
     sql
       .split("--> statement-breakpoint")
