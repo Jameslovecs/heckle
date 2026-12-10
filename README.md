@@ -1,119 +1,109 @@
 # Heckle
 
-**The parody timeline.**
+**Your unofficial break room. HR was not invited.**
 
-A working, English-language parody social playground. Tell eight fictional celebrity-style characters what is testing your patience. Get a roast thread, talk back, save the good ones, and send a friend a shareable link or image.
+Heckle is an English-language anonymous workplace humor community. Share a boss story, laugh about corporate nonsense, ask the room a question, or celebrate a small win. The layout takes inspiration from discussion forums such as Blind: company boards, topic channels and readable conversation cards.
 
-- **Live app:** https://heckle-social.jamesbonds520.chatgpt.site
-- **GitHub Pages mirror:** https://jameslovecs.github.io/heckle/
-- **Source:** https://github.com/Jameslovecs/heckle
+- [Live community](https://heckle-social.jamesbonds520.chatgpt.site)
+- [GitHub Pages frontend](https://jameslovecs.github.io/heckle/)
+- [Public source](https://github.com/Jameslovecs/heckle)
 
-No sign-up, API key, paid inference, ads, or analytics. The default experience works immediately. This is a local-first entertainment app, not a shared multi-user social network.
+Both public frontends use the same community database. No work email, sign-up, paid inference, ads or analytics SDKs. This version has a real shared backend; posts, replies, reactions and votes are not browser-only simulations.
 
 ## What works
 
-- Simple, continuous timeline with 40 original feed items, including eight cast conversations, For you / Following tabs, search, and topic filters in Explore.
-- Eight fictional parody characters with original illustrations, distinct comedy styles, profiles, and personal follow preferences.
-- Roast directly from the Home composer, or choose one to three characters and Gentle, Spicy, or Savage heat.
-- **Instant mode:** 608 complete, originally written jokes: 512 lines across 16 specific scenes and 96 broader category fallbacks. No stock introductions or appended punchlines. Topics such as Friday meetings, subscriptions, printers, rent, and ghosting get focused material. Repeat creation uses unseen material first, then rotates older lines. This is a finite written comedy engine, not an LLM. See the [research and editing guide](docs/COMEDY.md).
-- **Optional Local AI:** real WebGPU inference using WebLLM and a small Llama 3.2 model. Enabled only after a visitor explicitly starts the model download. Prompts stay on the device.
-- Follow-up replies, remixes, bookmarks, local likes, and your own thread history.
-- Self-contained compressed share links: another visitor can open the thread without a database or your local storage. Includes up to 12 messages.
-- Share an individual character reply or a whole thread. Single-reply PNGs put the joke first, with context and visible parody attribution; copyable text; native share-sheet support where available.
-- Local persistence with cross-tab synchronization, JSON backup/restore, profanity filtering, and data deletion controls.
-- Keyboard shortcuts: `/` searches, `N` opens the composer, `Ctrl/⌘ + Enter` submits, and `Escape` closes a dialog.
-- Installable web-app metadata and home-screen icons. Internet is required to open the app; once open, Instant generation runs locally.
+- Anonymous public posting with company topics, seven channels, three moods and optional two-to-four-choice polls.
+- Thirteen company topics, followed-board feeds, full-text substring search, pagination, newest / most relatable / most laughs sorting.
+- Three replaceable reactions: **Ha!**, **Same**, **Cheers**. One reaction and one poll vote per anonymous browser identity; both can be changed or removed.
+- Shared comments, author editing, removal and restoration. Removed posts remain accessible to their author under **Your posts**.
+- Private on-device bookmarks, hidden posts and draft recovery.
+- A fresh pseudonym for each thread; the same person keeps the same name inside that conversation.
+- Public deep links, escaped per-post social title/description on the main site, copyable stories and downloadable PNG cards.
+- A visible **Small wins** feed and **Break room**, including twelve original, hand-written corporate phrase translations. The translator is a finite phrase matcher, not an LLM.
+- Thirty-six labelled fictional icebreakers, three polls and three editorial replies. These are openly authored by **Heckle desk**, not fake employee accounts. Reactions and votes start at zero.
+- Reporting, automatic holds after three distinct anonymous identities report a target, and a protected moderator queue with hold/restore controls. Held content stays in the queue until restored.
+- Responsive phone and desktop layouts, keyboard-accessible native dialogs, reduced-motion support, explicit loading/error/retry states.
+- Earlier celebrity-parody share links still open read-only. Old browser collections can be exported from **About & privacy** and are never automatically uploaded.
 
 ## Run locally
 
-Use **Node.js 22 or newer** and npm.
+Use Node.js 22.19+ (Node 24 LTS recommended) and npm.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open the Local URL printed by Vite (normally `http://127.0.0.1:5178`). No environment variables are required. The app never asks for an API key.
+Open `http://127.0.0.1:5178`. Vite serves the frontend; a local Cloudflare Workers/D1 simulator serves the API on port 8787. The development script applies schema migrations and creates the labelled editorial content. Data persists in ignored `.wrangler/state`. Restart the dev server after changing the Worker; frontend changes reload automatically.
+
+No production key is needed locally. To inspect local moderation, open `/#admin` and use the **local-only** key `local-preview-moderator`. This value is never used by the deployed Worker.
 
 ```bash
-npm run check   # TypeScript and unit/integration tests
-npm run build   # Production static assets
-npm run preview
+npm run check       # TypeScript and legacy + shared-community tests
+npm run build       # dist/client frontend + dist/server/index.js Worker
+npm run test:built  # Exercise the actual production bundle and social metadata
+npm run preview     # Full production Worker + separate local D1, port 5179
 npm audit
 ```
 
-`npm run preview` serves the actual production build. No service worker is registered; this keeps reloads and updates reliable.
+The production preview uses `.wrangler/preview-state`, separate from development and the hosted database. No service worker is registered; the included cleanup shim retires the early offline cache without deleting old user collections.
 
-## Deploy for free
+## Deployment and ownership
 
-### GitHub Pages
+### Main site: Sites Worker + D1
 
-The repository includes `.github/workflows/deploy.yml`. It tests and builds the app, then publishes `dist/` to Pages on each push to `main`.
+`.openai/hosting.json` binds a Sites-managed D1 database as `DB`. The build embeds the frontend in the Worker, so the deployment does not depend on an unconfigured asset binding. Schema-only migrations live in `drizzle/`, separated with `--> statement-breakpoint`. Sites applies them during publication; later schema changes must use new ordered migrations.
 
-1. Fork or clone into a **public** repository.
-2. In **Settings → Pages**, choose **GitHub Actions** as the build source.
-3. Push to `main` or run the deployment workflow manually.
-4. Open the HTTPS URL returned by the deployment job.
+Runtime secrets are configured in the hosting environment, not in Vite or source:
 
-The app uses relative assets and hash-based navigation, so repository subpaths work without additional Vite configuration. No custom domain or paid service is necessary. The workflow only uses the automatically scoped GitHub Actions token; no user credential belongs in source.
-
-### Any static HTTPS host
-
-Run `npm ci && npm run build` and upload **the contents of `dist/`**. Serve `index.html` at the app root. There are no API routes, databases, server secrets, or rewrites to configure. HTTPS (or localhost) is necessary for clipboard and WebGPU.
-
-### ChatGPT Sites
-
-The live app is also hosted using Sites with public audience access. `.openai/hosting.json` records the project identity and `dist` static output. Updating this deployment requires the project owner's Sites access. **Forks should remove or replace this identity before creating their own Site.** `npm run build` is sufficient for ordinary static hosts; the Sites publishing workflow handles source synchronization and deployment separately.
-
-## Optional on-device AI
-
-Open **Settings → Local AI → Load free local model**. Once loaded, choose **Local AI** in the composer.
-
-- Model: `Llama-3.2-1B-Instruct-q4f32_1-MLC`.
-- Roughly 900 MB downloaded on first use, cached by the browser. About 1.2 GB available GPU memory is recommended; actual requirements depend on the browser/device.
-- Requires a browser with WebGPU. Current desktop Chrome/Edge are good targets; support varies on phones and embedded browsers.
-- Download and generation run in a Web Worker. Generation is bounded to 45 seconds per character and 150 output tokens per character.
-- The model must be loaded into memory again in a new session; cached files normally avoid a repeat network download.
-- Closing Settings during initialization cancels that download. “Remove downloaded model” releases the worker and clears WebLLM’s model cache.
-- Model files are fetched from Hugging Face and MLC's official GitHub repository. No prompt is sent to those providers.
-- Unusable, rejected, or timed-out replies fall back per character to Instant material. The thread and individual replies disclose mixed AI/Instant output. Good AI replies are preserved.
-- A small model can miss the joke, repeat itself, or produce an awkward response. Instant mode remains the reliable zero-download option.
-- [WebLLM documentation](https://webllm.mlc.ai/docs/) · [Model and license](https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f32_1-MLC)
-
-## Data and privacy
-
-Everything you create is kept in `localStorage` under `heckle:v1`. The collection is capped at 120 threads and 100 bookmarks; bookmarked threads are retained ahead of unbookmarked history. Likes and follows are private preferences, not public engagement statistics. Export a backup before clearing browser data or changing devices.
-
-Share links encode the selected thread in the URL **fragment**. Fragments are not part of an HTTP request, but anyone with the complete link can decode and read its content. Do not put private information into a link you intend to share publicly. Shared links cannot be revoked centrally; deleting local history does not delete a link someone else has already copied.
-
-There are no analytics SDKs, trackers, or advertising cookies. Fonts and illustrations are self-hosted. The static hosting provider receives standard request metadata such as IP address. Opting into Local AI contacts third parties to download public model files.
-
-All rendered user text goes through React text nodes; there is no user HTML rendering. Backups and links are schema-validated and size-bounded before use. Basic guardrails reject direct threats, slurs, and private-address requests; this is not a comprehensive moderation system.
-
-## Project map
-
-| File | Responsibility |
+| Name | Purpose |
 | --- | --- |
-| `src/App.tsx` | Navigation, timeline, collection state, dialogs |
-| `src/Composer.tsx` | Topic, cast, heat, Instant/AI creation flow |
-| `src/Panels.tsx` | Threads, replies, image export, settings, backups |
-| `src/components.tsx` | Original SVG characters and reusable UI |
-| `src/data.ts` / `src/editorial.ts` | Cast, daily prompts, original posts and conversations |
-| `src/engine.ts` / `src/scenarios.ts` / `src/material.ts` | Instant comedy engine and situational writing |
-| `src/ai.ts` / `src/ai.worker.ts` | Optional local model lifecycle and inference |
-| `src/share.ts` | Bounded share codec, plain text and PNG generation |
-| `src/storage.ts` | Schema validation, persistence, history limits |
-| `public/sw.js` | Cleanup worker for the initial offline-cache experiment |
-| `tests/core.test.ts` | Core flow, malformed input, sharing, persistence tests |
-| `docs/COMEDY.md` | Research sources, character voices, editing rules, content boundaries |
-| `docs/QA.md` | Release verification and manual regression checklist |
+| `ADMIN_TOKEN` | Random secret for moderator operations and explicit editorial setup |
+| `RATE_SECRET` | Separate random secret for daily salted connection-rate buckets |
 
-## Honest boundaries
+Generate each with a cryptographically secure random source (at least 32 bytes). Set both as hosting secrets before deployment. Never use a `VITE_` prefix for secrets and never commit `.env`, `.dev.vars`, owner key files or tokens.
 
-This release has no server-side accounts, public user posting, global follower/like counts, cloud synchronization, or hosted LLM endpoint. Editorial posts are identified as fictional material; generated threads identify their source. Reply continuations use Instant mode even when the original thread was generated by Local AI. Shared links have generic social-preview metadata because their contents live in the URL fragment; download a PNG for a visual preview on other platforms.
+Use the Sites source/build/archive/save/deploy workflow for this project. The build produces `dist/server/index.js`, `dist/.openai/hosting.json` and `dist/.openai/drizzle`. Source is also pushed to GitHub. Forks must replace or remove the existing Sites project ID and update the canonical URL and CORS allowlist in `src/workplace/client.ts`, `worker/api.ts`, `index.html` and icon generation before deploying their own service.
 
-Those are architectural choices for an immediately usable free product, not hidden mock buttons. Adding a real public community would require an identity system, durable storage, abuse controls, and a separate operating-cost decision. No paid service is enabled by this repository.
+After the first deployment, explicitly call `POST /api/admin/seed` with `Authorization: Bearer <ADMIN_TOKEN>` and a JSON `{}` body. This inserts only labelled editorial posts and replies, and is idempotent. Seeding does not run inside migrations or ordinary page requests. Revised editorial text is not silently overwritten by subsequent seeds.
 
-## Attribution and license
+The owner accesses `/#admin` on the main site with the moderator key. The UI keeps that key in tab memory only. Reports are reviewed manually; there is no staffed or automatic human review service. See [OPERATIONS.md](docs/OPERATIONS.md).
 
-Application code and original editorial material: MIT, see [LICENSE](LICENSE). Original SVG avatars are included under the same license. Fonts are distributed through Fontsource under their SIL Open Font License; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Model files are downloaded separately and retain Meta's Llama license. All characters are fictional parodies; no public figure or social network is affiliated with or endorses this app.
+### GitHub Pages mirror
+
+`.github/workflows/deploy.yml` installs, checks, audits, builds and tests the bundle, then deploys **`dist/client/`** on pushes to `main`. Pages hosts only the frontend; it calls the primary site's API over HTTPS. Explicit CORS permits `https://jameslovecs.github.io`. Anonymous ownership keys are per origin, so a post written on the mirror is editable from that same browser/origin. Share links point to the canonical site and omit the private key.
+
+No paid service is enabled. Hosting still has platform quotas; this is not a promise of unlimited free traffic. This app makes no paid model calls. Adding paid hosting, email, inference or anti-abuse services requires a separate owner decision.
+
+## Privacy and moderation
+
+No email, real name or verified employer is requested. A random browser capability key controls authorship; the database stores only its SHA-256 hash. Public APIs never return that hash. Nicknames vary by thread. Clearing browser data loses editing access; there is no email-based account recovery or cross-device sync.
+
+Published posts and replies are public. Company names label discussion topics, not employee credentials. Avoid names, identifying details, confidential material and allegations about private individuals. Basic validation catches common contact details, threats and slurs but is not comprehensive. Anonymous limits are based on browser identities and daily salted connection hashes. They slow casual abuse and do not provide strong Sybil resistance.
+
+Removing a post or reply hides it publicly, while retaining it for restoration and moderation. Hosting providers may process connection metadata. The design does not promise complete anonymity. Drafts, bookmarks and followed/hidden topics stay on the current browser. Previously shared fragment links remain self-contained and cannot be revoked centrally.
+
+## Architecture
+
+| Area | Code |
+| --- | --- |
+| Forum navigation and preferences | `src/workplace/App.tsx` |
+| Composer, comments, polls, sharing | `src/workplace/Composer.tsx`, `Detail.tsx`, `PostCard.tsx`, `Share.tsx` |
+| Company directory, translator, moderation UI | `src/workplace/Extras.tsx` |
+| API client and session synchronization | `src/workplace/client.ts` |
+| Original fictional content and board definitions | `src/workplace/editorial.ts`, `catalog.ts` |
+| Worker API, authorization, D1 queries and limits | `worker/api.ts`, `worker/validation.ts` |
+| Static delivery and social metadata | `worker/index.ts`, `scripts/build-server.mjs` |
+| Schema | `drizzle/0000_workplace.sql` |
+| Real Worker/D1 integration tests | `tests/workplace.test.ts`, `scripts/smoke-built.mjs` |
+| Earlier version compatibility | Existing `src/share.ts`, `storage.ts`, `types.ts`, legacy tests |
+
+The earlier parody engine remains in source for history and compatibility. It is not the active product and no local model download is offered by the workplace UI.
+
+## Current limits
+
+No employer verification, private company channels, direct messages, notifications, account recovery, full-text search index, realtime subscriptions or staffed moderation. Changes from other visitors appear on refresh or reopening a discussion. The initial community content is editorial; building an actual community still requires real people. Translations cover twelve written phrases, and their variants, rather than arbitrary AI generation.
+
+[Product and writing notes](docs/WORKPLACE.md) · [Operations](docs/OPERATIONS.md) · [Verification](docs/QA.md)
+
+Application code and original writing are MIT licensed. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). Heckle is independent of Blind and every company discussed.

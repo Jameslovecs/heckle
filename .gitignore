@@ -12,3 +12,6 @@ playwright-report/
 .openai/state/
 .openai/sites.local.json
 *.tar.gz
+
+.wrangler/
+.dev.vars

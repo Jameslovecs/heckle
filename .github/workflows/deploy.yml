@@ -22,10 +22,11 @@ jobs:
       - run: npm run check
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run build
+      - run: npm run test:built
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
-          path: dist
+          path: dist/client
   deploy:
     if: github.event_name != 'pull_request'
     needs: build

@@ -1,13 +1,13 @@
 {
   "id": "./",
-  "name": "Heckle — The parody timeline",
+  "name": "Heckle — Your unofficial break room",
   "short_name": "Heckle",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#f5f6f8",
   "theme_color": "#ffffff",
-  "description": "A timeline of fictional celebrity parodies.",
+  "description": "Anonymous workplace stories, company banter and small wins.",
   "icons": [
     {
       "src": "./icon-192.png",
